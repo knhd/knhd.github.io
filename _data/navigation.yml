@@ -8,23 +8,20 @@
 #      Markdown formatted page while the second is generated using JSON.
 
 main:
-  - title: "Publications"
-    url: /publications/
+  - title: "Salaires"
+    url: /salaires/
 
-  - title: "Talks"
-    url: /talks/    
+  - title: "Histoire de l'éducation"
+    url: /histoireduc/    
 
-  - title: "Teaching"
-    url: /teaching/    
+  - title: "Parcoursup"
+    url: /parcoursup/    
     
-  - title: "Portfolio"
-    url: /portfolio/
+  - title: "SES"
+    url: /ses/
+    
+  - title: "Démographie scolaire"
+    url: /demographie/  
         
-  - title: "Blog Posts"
-    url: /year-archive/
-    
-  - title: "CV"
-    url: /cv/
-    
-  - title: "Guide"
-    url: /markdown/
+  - title: "Cueillette"
+    url: /cueillette/
