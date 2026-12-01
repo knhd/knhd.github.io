@@ -23,7 +23,7 @@ repository               : "knhd/knhd.github.io"
 #               Additional customization can be done by editing /_includes/author-profile.html
 author:
   # Biographic information
-  avatar           : "profile.png"
+  avatar           : "portrait-nb-740.png"
   name             : "Kevin Hédé"
   pronouns         : # example: "she/her"  
   bio              : "Professeur de sciences économiques et sociales"
