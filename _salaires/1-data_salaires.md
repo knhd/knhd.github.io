@@ -1,19 +1,23 @@
 ---
-title: "Salaires enseignants"
+title: "Présentation de la méthodologie et des données collectées"
 collection: salaires
 permalink: /salaires/data_salaires
 author_profile: yes
+editor_options: 
+  markdown: 
+    wrap: 72
 ---
 
 {% include base_path %}
 
-# L'évolution des salaires enseignants
+# L'évolution des salaires enseignants sur longue période
 
 Kevin Hédé
 
-## Présentation des données
+## Présentation de la méthodologie et des données
 
-::: {align="justify"}
+<p align="justify">
+
 Ce travail sur l'évolution des salaires enseignants s'appuie sur un
 laborieux travail de collecte et de synthèse de l'évolution des
 différents éléments qui interviennent dans la rémunération statutaire
@@ -25,13 +29,16 @@ brutes qui vont servir de base aux calculs des salaires sont disponibles
 dans le fichier "indices_1963-2022.csv" Dans ce fichier, chaque ligne
 correspond à un mois et les indices de rémunération correspondant à
 chaque echelon et chaque grade sont en colonne.
-:::
+
+</p>
+
+Le fichier prend ainsi cette forme
 
 Ces données ont ensuite été réorganisées (*tidy data*) pour faciliter le
 traitement statistique et produire des graphiques
 
 ``` r
-sal_ens60 <- read_csv("indices_1963-2022.csv")
+sal_ens60 <- read_csv("indices_1963-2026.csv")
 sal_ens60 <- sal_ens60 %>% 
   pivot_longer(cols = starts_with("indice"), names_to=c("statut","grade","echelon"), names_prefix = "indice_", names_sep="_", values_to="indice")
 sal_ens60 <- sal_ens60 %>%

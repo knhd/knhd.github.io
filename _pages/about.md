@@ -20,7 +20,7 @@ visualisation et sur la reconstitution de séries longues.
 <a href="https://knhd.github.io/salaires/">
   	<img src="images/art_decrire.png" width="400">
 </a>
-<a href="https://knhd.github.io/histoireeduc/">
+<a href="https://knhd.github.io/histoireduc/">
   	<img src="images/tef_1967-epreuve.png" width="400">
 </a>
 <a href="https://knhd.github.io/parcoursup/">
