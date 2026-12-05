@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observatoire des salaires des enseignant·es français (OSEF)</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Évolution des salaires des enseignant·es (certifié·es, agrégé·es, instituteur·rices et professeur·es des écoles) de 1963 à 2026.">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f4f6f8; --surface:#ffffff; --surface-2:#f0f3f6;
+  --text:#191919; --text-2:#5f6670; --border:#dde2e8; --grid:#e8ebef; --axis:#b9c0c9;
+  --accent:#1568ac; --accent-contrast:#ffffff;
+  --good-text:#006c10; --bad-text:#b3261e;
+  --series-1:#257de0; --series-2:#f47230; --series-3:#00b894; --series-4:#f2a600;
+  --series-5:#ee7fac; --series-6:#008a17; --series-7:#6a4ce2; --series-8:#ec4647;
+  --ref:#666666;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#101214; --surface:#191919; --surface-2:#232628;
+    --text:#efefef; --text-2:#9c9c9c; --border:#34383c; --grid:#2c2f33; --axis:#555b61;
+    --accent:#5aa5e6; --accent-contrast:#101214;
+    --good-text:#5fd073; --bad-text:#ff8a80;
+    --series-1:#338ced; --series-2:#e76624; --series-3:#00a888; --series-4:#d28e05;
+    --series-5:#e24d8b; --series-6:#0aac23; --series-7:#9887ef; --series-8:#eb6263;
+    --ref:#9c9c9c;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#101214; --surface:#191919; --surface-2:#232628;
+  --text:#efefef; --text-2:#9c9c9c; --border:#34383c; --grid:#2c2f33; --axis:#555b61;
+  --accent:#5aa5e6; --accent-contrast:#101214;
+  --good-text:#5fd073; --bad-text:#ff8a80;
+  --series-1:#338ced; --series-2:#e76624; --series-3:#00a888; --series-4:#d28e05;
+  --series-5:#e24d8b; --series-6:#0aac23; --series-7:#9887ef; --series-8:#eb6263;
+  --ref:#9c9c9c;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--text);
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+.app{max-width:1500px;margin:0 auto;padding:0 16px 32px}
+header.top{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 0 8px;
+}
+header.top h1{font-size:1.25rem;margin:0;font-weight:650;letter-spacing:-.01em}
+nav[role=tablist]{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:4px}
+nav button{
+  appearance:none;border:0;background:transparent;color:var(--text-2);
+  font:inherit;font-weight:600;padding:7px 16px;border-radius:7px;cursor:pointer;
+}
+nav button:hover{color:var(--text)}
+nav button[aria-selected=true]{background:var(--accent);color:var(--accent-contrast)}
+nav button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
+.layout[hidden]{display:none}
+.layout.no-side{grid-template-columns:minmax(0,1fr)}
+.layout.no-side aside{display:none}
+aside{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px 16px;
+  position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;
+}
+aside h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text-2);margin:16px 0 8px;font-weight:700}
+aside h2:first-child{margin-top:0}
+fieldset{border:0;padding:0;margin:0 0 10px}
+legend,.lbl{font-size:.85rem;font-weight:600;margin:0 0 5px;padding:0;display:block}
+.opts{display:flex;flex-direction:column;gap:4px}
+.opts.inline{flex-direction:row;flex-wrap:wrap;gap:4px 6px}
+.opt{display:flex;align-items:center;gap:7px;font-size:.88rem;cursor:pointer}
+.opts.inline .opt{
+  border:1px solid var(--border);border-radius:999px;padding:3px 10px;background:var(--surface-2);
+}
+.opts.inline .opt:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.opt input{accent-color:var(--accent);margin:0}
+.opts.inline .opt input{position:absolute;opacity:0;pointer-events:none}
+.opts.inline .opt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.hint{font-size:.78rem;color:var(--text-2);margin:4px 0 0}
+.switch{display:flex;align-items:center;gap:10px;font-size:.9rem;font-weight:600;cursor:pointer}
+.switch input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+
+.dual{position:relative;height:28px;margin:4px 4px 0}
+.dual .track{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--grid)}
+.dual .fill{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:2px}
+.dual input[type=range]{
+  position:absolute;left:-4px;width:calc(100% + 8px);top:0;height:28px;margin:0;background:none;
+  -webkit-appearance:none;appearance:none;pointer-events:none;
+}
+.dual input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;pointer-events:auto;width:18px;height:18px;border-radius:50%;
+  background:var(--accent);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--accent);cursor:grab;
+}
+.dual input[type=range]::-moz-range-thumb{
+  pointer-events:auto;width:14px;height:14px;border-radius:50%;
+  background:var(--accent);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--accent);cursor:grab;
+}
+.dual input[type=range]::-webkit-slider-runnable-track{background:transparent}
+.dual input[type=range]::-moz-range-track{background:transparent}
+.range-val{font-weight:650;font-variant-numeric:tabular-nums}
+
+main{min-width:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.kpi{padding:14px 16px}
+.kpi .k-title{font-size:.8rem;color:var(--text-2);font-weight:600}
+.kpi .k-value{font-size:1.9rem;font-weight:700;letter-spacing:-.02em;margin:2px 0;font-variant-numeric:tabular-nums}
+.kpi .k-sub{font-size:.78rem;color:var(--text-2)}
+.k-value.up{color:var(--good-text)} .k-value.down{color:var(--bad-text)}
+.chart-card{padding:14px 16px 10px}
+.chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+.chart-head h2{font-size:1rem;margin:0}
+.chart-head .sub{font-size:.82rem;color:var(--text-2)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 4px;font-size:.84rem}
+.legend .item{display:flex;align-items:center;gap:7px;cursor:default;padding:2px 0}
+.legend svg{flex:none}
+.chart-wrap{position:relative;height:clamp(320px,56vh,520px);margin-top:4px}
+.chart-wrap svg{display:block;width:100%;height:100%}
+.empty{display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-2);text-align:center;padding:0 24px}
+.notice{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:.82rem;color:var(--text-2)}
+.tip{
+  position:absolute;pointer-events:none;z-index:5;min-width:170px;max-width:340px;
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;
+  box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:.8rem;display:none;
+}
+.tip .t-date{font-weight:700;margin-bottom:4px}
+.tip .t-row{display:flex;align-items:center;gap:7px;justify-content:space-between}
+.tip .t-row .t-name{display:flex;align-items:center;gap:6px;min-width:0}
+.tip .t-row .t-name span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tip .t-row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
+
+.tbl-card{padding:14px 16px}
+.tbl-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.btn{
+  appearance:none;border:1px solid var(--border);background:var(--surface-2);color:var(--text);
+  font:inherit;font-size:.86rem;font-weight:600;padding:6px 12px;border-radius:8px;cursor:pointer;
+}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
+.tbl-scroll{overflow:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--grid)}
+th{position:sticky;top:0;background:var(--surface-2);font-weight:650;color:var(--text)}
+th:nth-child(-n+5),td:nth-child(-n+5){text-align:left}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface-2) 55%,transparent)}
+.pager{display:flex;align-items:center;gap:10px;font-size:.84rem;color:var(--text-2)}
+
+.about{padding:20px 24px;max-width:860px}
+.about h2{margin-top:0}
+.about h3{margin:22px 0 6px;font-size:1rem}
+.about p,.about li{color:var(--text)}
+.about ul{padding-left:20px;margin:6px 0}
+.about code{background:var(--surface-2);padding:1px 5px;border-radius:4px;font-size:.88em}
+
+#toggle-filters{display:none}
+@media (max-width: 960px){
+  #toggle-filters{display:inline-block}
+  .layout.filters-closed aside{display:none}
+  .layout.no-side #toggle-filters{display:none}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  aside{position:static;max-height:none}
+  .kpis{grid-template-columns:minmax(0,1fr)}
+}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>Évolution des salaires des enseignant·es (1963–2026)</h1>
+    <button class="btn" id="toggle-filters" aria-expanded="false" aria-controls="aside">Filtres</button>
+    <nav role="tablist" aria-label="Sections">
+      <button role="tab" id="tab-analyse" aria-selected="true" aria-controls="panel-analyse" data-tab="analyse">Analyse</button>
+      <button role="tab" id="tab-donnees" aria-selected="false" aria-controls="panel-donnees" data-tab="donnees" tabindex="-1">Données</button>
+      <button role="tab" id="tab-apropos" aria-selected="false" aria-controls="panel-apropos" data-tab="apropos" tabindex="-1">À propos</button>
+    </nav>
+  </header>
+
+  <div class="card notice" id="loading" role="status" style="margin-top:12px;padding:16px">Chargement des données…</div>
+  <div class="layout" id="layout" hidden>
+    <aside aria-label="Filtres" id="aside">
+      <h2>Champ d'analyse</h2>
+      <fieldset><legend>Corps</legend><div class="opts" id="f-statut"></div></fieldset>
+      <fieldset><legend>Grade</legend><div class="opts" id="f-grade"></div></fieldset>
+      <fieldset><legend>Échelon(s)</legend><div class="opts inline" id="f-echelon"></div></fieldset>
+      <fieldset><legend>Zone d'indemnité de résidence</legend><div class="opts inline" id="f-zone"></div></fieldset>
+
+      <h2>Indicateurs</h2>
+      <fieldset><legend>Indicateur(s) à afficher</legend><div class="opts" id="f-ind"></div></fieldset>
+      <label class="switch"><input type="checkbox" id="f-smic"> Comparer au SMIC correspondant</label>
+      <p class="hint">Le SMIC brut est comparé au traitement et à la rémunération brute, le SMIC net à la rémunération nette.</p>
+
+      <h2>Temps</h2>
+      <fieldset><legend>Fréquence</legend>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="freq" value="mois" checked> Mensuelle</label>
+          <label class="opt"><input type="radio" name="freq" value="annee"> Annuelle (moyenne)</label>
+        </div>
+      </fieldset>
+      <span class="lbl">Période : <span class="range-val" id="range-val"></span></span>
+      <div class="dual" id="dual">
+        <div class="track"><div class="fill" id="dual-fill"></div></div>
+        <input type="range" id="y0" aria-label="Année de début">
+        <input type="range" id="y1" aria-label="Année de fin">
+      </div>
+
+      <h2>Valeurs</h2>
+      <label class="switch"><input type="checkbox" id="f-real"> Euros constants (base 2025)</label>
+      <p class="hint">Les montants sont corrigés de l'inflation (indice des prix à la consommation, base 2025 = 100).</p>
+    </aside>
+
+    <main>
+      <section id="panel-analyse" role="tabpanel" aria-labelledby="tab-analyse">
+        <div class="kpis">
+          <div class="card kpi"><div class="k-title">Évolution nominale sur la période</div><div class="k-value" id="k1">—</div><div class="k-sub" id="k1s"></div></div>
+          <div class="card kpi"><div class="k-title">Dernier salaire de la période</div><div class="k-value" id="k2">—</div><div class="k-sub" id="k2s"></div></div>
+          <div class="card kpi"><div class="k-title">Évolution du pouvoir d'achat (€ constants)</div><div class="k-value" id="k3">—</div><div class="k-sub" id="k3s"></div></div>
+        </div>
+        <div class="card chart-card">
+          <div class="chart-head">
+            <h2 id="chart-title">Évolution du salaire</h2>
+            <span class="sub" id="chart-sub"></span>
+          </div>
+          <div class="legend" id="legend" aria-label="Légende"></div>
+          <div class="chart-wrap" id="chart-wrap"><svg id="chart" role="img" aria-label="Graphique d'évolution des salaires"></svg><div class="tip" id="tip"></div></div>
+          <div class="notice" id="notice" hidden></div>
+        </div>
+      </section>
+
+      <section id="panel-donnees" role="tabpanel" aria-labelledby="tab-donnees" hidden>
+        <div class="card tbl-card">
+          <div class="tbl-tools">
+            <div class="pager">
+              <button class="btn" id="pg-prev">‹ Précédent</button>
+              <span id="pg-info"></span>
+              <button class="btn" id="pg-next">Suivant ›</button>
+            </div>
+            <button class="btn primary" id="csv">Télécharger en CSV</button>
+          </div>
+          <div class="tbl-scroll"><table id="tbl"></table></div>
+          <p class="hint">Montants mensuels en euros. « Réel » = euros constants (base 2025). En fréquence annuelle, les valeurs sont des moyennes sur les mois disponibles de l'année.</p>
+        </div>
+      </section>
+
+      <section id="panel-apropos" role="tabpanel" aria-labelledby="tab-apropos" hidden>
+        <div class="card about">
+          <h2>À propos de cette application</h2>
+          <p>Cette page visualise l'évolution des rémunérations des enseignant·es titulaires (certifié·es, agrégé·es, instituteur·rices et professeur·es des écoles) en France de 1963 à 2026, à partir des grilles indiciaires, des primes collectives et des principaux prélèvements sociaux.</p>
+          <p>Les données sont lues au chargement de la page dans le fichier <code>osef-indices_remuneration-1963-2026.xlsx</code> (ou sa version <code>.csv</code>) du dépôt GitHub <code>knhd/Salaires</code> (dossier <code>data</code>), et tous les calculs sont effectués dans votre navigateur : aucun serveur, aucune dépendance externe.</p>
+
+          <h3>Mettre à jour les données</h3>
+          <p>Il suffit de remplacer le fichier de données dans le dépôt <code>Salaires</code> (même nom, mêmes colonnes) : la page se met à jour d'elle-même, sans toucher à la page ni la republier (comptez quelques minutes, GitHub met les fichiers en cache). Pour utiliser un autre fichier ou le format CSV, modifier la constante <code>CONFIG.urls</code> en haut du script de la page.</p>
+
+          <h3>Sources des données</h3>
+          <ul>
+            <li>Grilles indiciaires : publications du SNES-FSU, Journal officiel.</li>
+            <li>Valeur du point d'indice : JORF, CDG18, DGAFP.</li>
+            <li>Indice des prix à la consommation (IPC) et SMIC : INSEE.</li>
+            <li>Taux de prélèvements sociaux : IPP (Institut des politiques publiques).</li>
+          </ul>
+
+          <h3>Méthode de calcul</h3>
+          <ul>
+            <li><b>Traitement brut + IR</b> = indice majoré × valeur du point d'indice / 12, majoré de l'indemnité de résidence (IR) de la zone choisie.</li>
+            <li><b>Rémunération brute statutaire</b> = traitement brut + IR + ISOE fixe + prime informatique + prime d'attractivité.</li>
+            <li><b>Rémunération nette</b> = rémunération brute moins la retenue pour pension civile, la CSG, la CRDS, le RAFP, la contribution exceptionnelle de solidarité (1982–2017) et la retenue de transfert primes-points, plus l'indemnité compensatrice de hausse de la CSG (à partir de 2018).</li>
+            <li><b>Euros constants</b> : les montants sont divisés par l'IPC mensuel (base 2025 = 100).</li>
+            <li><b>Fréquence annuelle</b> : moyenne des mois disponibles de l'année (l'année en cours peut être partielle).</li>
+          </ul>
+
+          <h3>Lecture des indicateurs clés</h3>
+          <ul>
+            <li>Les trois indicateurs portent sur la <b>première série sélectionnée</b> (indiquée sous chaque chiffre).</li>
+            <li>L'évolution du pouvoir d'achat est calculée sur les derniers mois pour lesquels l'IPC est disponible : l'IPC peut être publié avec un décalage par rapport à la valeur du point d'indice.</li>
+          </ul>
+
+          <h3>Corrections par rapport au script R d'origine</h3>
+          <ul>
+            <li>L'indemnité compensatrice de hausse de la CSG n'est versée qu'à partir de janvier 2018 pour toutes les carrières (le script d'origine l'appliquait par erreur à certaines carrières avant cette date).</li>
+            <li>La référence de décembre 2017, nécessaire à l'estimation de cette indemnité, est rapprochée carrière par carrière (corps, grade, échelon, zone d'IR).</li>
+            <li>Une erreur de syntaxe (virgule manquante) a été corrigée dans le calcul des variables indexées.</li>
+          </ul>
+
+          <h3>Limites</h3>
+          <ul>
+            <li>L'indemnité compensatrice de hausse de la CSG (2018–) est une estimation fondée sur une référence figée à décembre 2017 : les montants individuels réels peuvent différer légèrement.</li>
+            <li>Cette page ne remplace pas un bulletin de paie et n'a aucune valeur juridique.</li>
+          </ul>
+
+          <h3>Réalisation</h3>
+          <p>Calculs originaux : K. Hédé (SNES-FSU). Page développée à partir de ces travaux.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* =====================================================================
+   CHARGEMENT DES DONNÉES : le fichier est lu dans un dépôt GitHub, puis
+   tous les calculs sont faits dans le navigateur.
+   Pour changer de fichier ou de format (.xlsx ou .csv), modifier CONFIG.
+   Les adresses de `urls` sont essayées dans l'ordre jusqu'à la première qui répond.
+   ===================================================================== */
+const CONFIG = {
+  urls: [
+    // 1) fichier brut du dépôt (lecture autorisée depuis n'importe quel site)
+    'https://raw.githubusercontent.com/knhd/Salaires/main/data/osef-indices_remuneration-1963-2026.xlsx',
+    // 2) secours : même fichier via GitHub Pages du dépôt Salaires (si Pages y est activé)
+    'https://knhd.github.io/Salaires/data/osef-indices_remuneration-1963-2026.xlsx'
+  ],
+  sheet: 'Indice_cert_agreg_instits'      // feuille lue (xlsx uniquement)
+};
+
+async function loadData(){
+  const problems = [];
+  for(const url of CONFIG.urls){
+    try {
+      const resp = await fetch(url, {cache:'no-cache'});
+      if(!resp.ok){ problems.push(url + ' → HTTP ' + resp.status); continue; }
+      const table = /\.csv(\?|#|$)/i.test(url) ? parseCsv(await resp.text()) : await readXlsx(await resp.arrayBuffer(), CONFIG.sheet);
+      return compute(table);
+    } catch(e){
+      if(e && /Colonnes manquantes|Aucune colonne|feuille|classeur/.test(e.message)) throw e;   // fichier lu mais invalide
+      problems.push(url + ' → ' + (e && e.message ? e.message : e));
+    }
+  }
+  const err = new Error('Aucune des adresses de données n\u2019a répondu.'); err.details = problems; throw err;
+}
+
+/* ---------- CSV ---------- */
+function parseCsv(text){
+  text = text.replace(/^﻿/, '');
+  const first = text.slice(0, text.search(/\r?\n/) >= 0 ? text.search(/\r?\n/) : text.length);
+  const delim = (first.split(';').length > first.split(',').length) ? ';' : ',';
+  const rows = []; let row = [], cell = '', q = false;
+  for(let i=0;i<text.length;i++){
+    const c = text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){ cell += '"'; i++; } else q = false; } else cell += c;
+    } else if(c==='"') q = true;
+    else if(c===delim){ row.push(cell); cell = ''; }
+    else if(c==='\n' || c==='\r'){ if(c==='\r' && text[i+1]==='\n') i++; row.push(cell); cell=''; rows.push(row); row = []; }
+    else cell += c;
+  }
+  if(cell!=='' || row.length){ row.push(cell); rows.push(row); }
+  const num = /^-?\d+([.,]\d+)?([eE][+-]?\d+)?$/;
+  const conv = s => { s = s.trim(); if(s==='') return null; if(num.test(s)) return parseFloat(s.replace(',', '.')); return s; };
+  const header = rows[0].map(h => h.trim());
+  return {header, rows: rows.slice(1).filter(r => r.some(x => x.trim()!=='')).map(r => r.map(conv))};
+}
+
+/* ---------- XLSX (lecteur minimal : zip + XML, sans bibliothèque) ---------- */
+async function inflateRaw(u8){
+  const stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+function unzip(buf){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
+  let e = buf.byteLength - 22;
+  while(e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if(e < 0) throw new Error('Le fichier n’est pas un classeur Excel (.xlsx) valide.');
+  const n = dv.getUint16(e+10, true); let p = dv.getUint32(e+16, true);
+  const files = {};
+  for(let i=0;i<n;i++){
+    if(dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p+10, true), csize = dv.getUint32(p+20, true);
+    const nl = dv.getUint16(p+28, true), el = dv.getUint16(p+30, true), cl = dv.getUint16(p+32, true), lo = dv.getUint32(p+42, true);
+    files[dec.decode(u8.subarray(p+46, p+46+nl))] = {method, csize, lo};
+    p += 46 + nl + el + cl;
+  }
+  return async name => {
+    const f = files[name]; if(!f) return null;
+    const start = f.lo + 30 + dv.getUint16(f.lo+26, true) + dv.getUint16(f.lo+28, true);
+    const data = u8.subarray(start, start + f.csize);
+    return dec.decode(f.method === 8 ? await inflateRaw(data) : data);
+  };
+}
+function colIndex(ref){ let n = 0; const m = /^[A-Z]+/.exec(ref)[0]; for(const ch of m) n = n*26 + ch.charCodeAt(0) - 64; return n - 1; }
+async function readXlsx(buf, sheetName){
+  const get = unzip(buf);
+  const parse = s => new DOMParser().parseFromString(s, 'application/xml');
+  const wb = parse(await get('xl/workbook.xml'));
+  const rels = parse(await get('xl/_rels/workbook.xml.rels'));
+  const relTarget = {}; for(const r of rels.getElementsByTagName('Relationship')) relTarget[r.getAttribute('Id')] = r.getAttribute('Target');
+  const sheets = [...wb.getElementsByTagName('sheet')];
+  const sh = sheets.find(s => s.getAttribute('name') === sheetName) || sheets[0];
+  let target = relTarget[sh.getAttribute('r:id')];
+  target = target.startsWith('/') ? target.slice(1) : 'xl/' + target;
+  const ssXml = await get('xl/sharedStrings.xml');
+  const shared = ssXml ? [...parse(ssXml).getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join('')) : [];
+  const doc = parse(await get(target));
+  const out = [];
+  for(const row of doc.getElementsByTagName('row')){
+    const ri = +row.getAttribute('r') - 1, arr = [];
+    for(const c of row.children){
+      const ci = colIndex(c.getAttribute('r')), t = c.getAttribute('t');
+      const vEl = c.getElementsByTagName('v')[0];
+      let v = null;
+      if(t === 'inlineStr') v = [...c.getElementsByTagName('t')].map(x => x.textContent).join('');
+      else if(vEl){
+        const raw = vEl.textContent;
+        if(t === 's') v = shared[+raw]; else if(t === 'str') v = raw; else if(t === 'b') v = +raw; else if(t === 'e') v = null; else v = parseFloat(raw);
+      }
+      arr[ci] = v === undefined ? null : v;
+    }
+    out[ri] = arr;
+  }
+  const rows = out.filter(Boolean);
+  if(!rows.length) throw new Error('La feuille « ' + sheetName + ' » est vide.');
+  return {header: rows[0].map(h => h == null ? '' : String(h).trim()), rows: rows.slice(1).map(r => Array.from(r, x => x === undefined ? null : x))};
+}
+
+/* ---------- Calculs (reprise du script R : traitement, primes, net, CSG) ---------- */
+function toYM(v){
+  if(typeof v === 'number'){ const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000); return {y:d.getUTCFullYear(), m:d.getUTCMonth()+1}; }
+  if(typeof v === 'string'){
+    let m = /^(\d{4})-(\d{2})/.exec(v); if(m) return {y:+m[1], m:+m[2]};
+    m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(v); if(m) return {y:+m[3], m:+m[2]};
+  }
+  return null;
+}
+const nv = v => (typeof v === 'number' && isFinite(v)) ? v : NaN;
+const rnd = (v, k) => { const f = Math.pow(10, k); return Math.round(v * f) / f; };
+
+function compute(t){
+  const ix = {}; t.header.forEach((h, i) => { if(h) ix[h] = i; });
+  const REQ = ['mois','ipc_mensuel_base_2025','smic_brut_mensuel_euros','smic_net_mensuel_euros','pt_indice_euros','plafond_ss','retenue_pc','cmp','cmdp','ces_net','taux_csg','taux_crds','assiette_csg_crds','rafp','tranf_primes_pts','isoe_fixe','ind_csg','prime_informatique'];
+  const missing = REQ.filter(c => !(c in ix));
+  if(missing.length) throw new Error('Colonnes manquantes dans le fichier : ' + missing.join(', '));
+
+  let rows = t.rows.map(r => ({r, d: toYM(r[ix.mois])})).filter(o => o.d);
+  rows.sort((a, b) => (a.d.y*12 + a.d.m) - (b.d.y*12 + b.d.m));
+  const N = rows.length;
+  const Y = rows.map(o => o.d.y), M = rows.map(o => o.d.m), YM = rows.map(o => o.d.y*12 + o.d.m - 1);
+  const col = name => rows.map(o => nv(o.r[ix[name]]));
+  const pt = col('pt_indice_euros'), plafond = col('plafond_ss'), retPc = col('retenue_pc'), cmp = col('cmp'), cmdp = col('cmdp'),
+        cesNet = col('ces_net'), tCsg = col('taux_csg'), tCrds = col('taux_crds'), assiette = col('assiette_csg_crds'), rafp = col('rafp'),
+        tpp = col('tranf_primes_pts'), isoe0 = col('isoe_fixe'), indCsg = col('ind_csg'), primeInfo = col('prime_informatique');
+
+  const zones = Object.keys(ix).filter(h => h.startsWith('ir_zone'));
+  const keys = [];
+  Object.keys(ix).forEach(h => {
+    if(!h.startsWith('indice_')) return;
+    const parts = h.slice(7).split('_');
+    keys.push({st: parts[0], gr: parts[1], ec: parts.slice(2).join('_'), ci: ix[h], pi: ix['primeattractivite_' + h.slice(7)]});
+  });
+  if(!keys.length) throw new Error('Aucune colonne « indice_… » trouvée dans le fichier.');
+
+  const D1992 = 1992*12 + 8, D2017 = 2017*12 + 11;
+  const series = {}; let lastNet = -1;
+  const tmp = [];
+  for(const k of keys){
+    const indice = rows.map(o => nv(o.r[k.ci]));
+    const prime = k.pi === undefined ? null : rows.map(o => nv(o.r[k.pi]));
+    for(const z of zones){
+      const ir = col(z);
+      const valid = [], tb = [], tbir = [], cs = [], isoe = [];
+      const sumByYear = {};
+      for(let i=0;i<N;i++){
+        if(isNaN(indice[i])){ valid[i] = false; continue; }
+        valid[i] = true;
+        tb[i] = indice[i] * pt[i] / 12;
+        tbir[i] = tb[i] * (1 + ir[i]);
+        cs[i] = ((tbir[i] + isoe0[i]) - (tb[i]*retPc[i] + tpp[i] + (isoe0[i] + tb[i]*ir[i] - tpp[i]) * rafp[i])) * cesNet[i];
+        isoe[i] = YM[i] < D1992 ? 0 : (k.gr === 'cn' && k.ec === '1' ? isoe0[i]/2 : isoe0[i]);
+        if(!isNaN(tb[i])) sumByYear[Y[i]] = (sumByYear[Y[i]] || 0) + tb[i];
+      }
+      let refTba = NaN, refIsoe = NaN, refCs = NaN;
+      for(let i=0;i<N;i++) if(valid[i] && Y[i] === 2017 && M[i] === 12){ refTba = sumByYear[2017]; refIsoe = isoe[i]; refCs = cs[i]; }
+      const low = k.gr === 'cn' && ['1','2','3','4'].includes(k.ec);
+      const net = [], tbo = [], rbo = [];
+      for(let i=0;i<N;i++){
+        if(!valid[i]) continue;
+        const p = prime ? (isNaN(prime[i]) ? 0 : prime[i]) : 0;
+        let ind;
+        if(YM[i] <= D2017) ind = 0;
+        else if(low) ind = (tbir[i] + isoe[i] + tpp[i] + p) * 0.0076;
+        else if(k.gr === 'ex') ind = ((refTba*3 + refIsoe*12) * 0.016702 - refCs*12) * indCsg[i] / 12;
+        else ind = ((refTba + refIsoe*12) * 0.016702 - refCs*12) * indCsg[i] / 12;
+        if(isNaN(ind)) ind = 0;
+        const rb = tbir[i] + isoe[i] + primeInfo[i] + p;
+        const n = rb - tb[i]*retPc[i] - tb[i]*cmdp[i] - plafond[i]*cmp[i]
+          - (rb - tpp[i]) * tCsg[i] * assiette[i]
+          - (rb - tpp[i]) * tCrds[i] * assiette[i]
+          - (isoe[i] + tb[i]*ir[i] + p + primeInfo[i] - tpp[i]) * rafp[i]
+          - tpp[i] - cs[i] + ind;
+        if(isNaN(n)) continue;
+        net[i] = n; tbo[i] = tbir[i]; rbo[i] = rb;
+        if(i > lastNet) lastNet = i;
+      }
+      tmp.push({key: [k.st, k.gr, k.ec, z].join('|'), net, tb: tbo, rb: rbo});
+    }
+  }
+  for(const s of tmp){
+    let lo = -1, hi = -1;
+    for(let i=0;i<=lastNet;i++) if(s.net[i] !== undefined){ if(lo < 0) lo = i; hi = i; }
+    if(lo < 0) continue;
+    const pick = a => { const o = []; for(let i=lo;i<=hi;i++) o.push(a[i] === undefined ? null : rnd(a[i], 2)); return o; };
+    series[s.key] = {s: lo, tb: pick(s.tb), rb: pick(s.rb), net: pick(s.net)};
+  }
+  const sl = a => Array.from({length: lastNet + 1}, (_, i) => isNaN(a[i]) ? null : a[i]);
+  const ipc = col('ipc_mensuel_base_2025'), sb = col('smic_brut_mensuel_euros'), sn = col('smic_net_mensuel_euros');
+  return {
+    months: Array.from({length: lastNet + 1}, (_, i) => Y[i] + '-' + String(M[i]).padStart(2, '0')),
+    ipc: sl(ipc).map(v => v == null ? null : rnd(v, 3)),
+    smic_brut: sl(sb).map(v => v == null ? null : rnd(v, 2)),
+    smic_net: sl(sn).map(v => v == null ? null : rnd(v, 2)),
+    series
+  };
+}
+
+function showLoadError(err){
+  const el = document.getElementById('loading');
+  el.hidden = false;
+  const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  el.innerHTML = '<b>Impossible de charger les données.</b><br>' + esc(err.message || err) +
+    (err.details ? '<ul>' + err.details.map(d => '<li>' + esc(d) + '</li>').join('') + '</ul>' : '<br>') +
+    'Vérifiez que le dépôt est public et que le fichier existe à l\u2019adresse indiquée dans <code>CONFIG.urls</code> (en haut du script de la page).';
+}
+
+loadData().then(start).catch(showLoadError);
+
+function start(D){
+  window.SNES_DATA = D;
+  document.getElementById('loading').hidden = true;
+  document.getElementById('layout').hidden = false;
+
+/* ---------- Données ---------- */
+const MONTHS = D.months;                         // 'YYYY-MM'
+const MY = MONTHS.map(m => +m.slice(0,4));
+const MM = MONTHS.map(m => +m.slice(5,7));
+const IPC = D.ipc, SMIC = {brut:D.smic_brut, net:D.smic_net};
+const SERIES = D.series;
+
+const L_STATUT = {cert:'Certifié·es', agreg:'Agrégé·es', instit:'Instituteur·rices'};
+const L_GRADE  = {cn:'Classe normale', hc:'Hors classe', ex:'Classe exceptionnelle'};
+const L_ZONE   = {ir_zone1:'Zone 1', ir_zone2:'Zone 2', ir_zone3:'Zone 3', ir_zone4:'Zone 4', ir_zone5:'Zone 5', ir_zone6:'Zone 6'};
+const IND = [
+  {id:'tb',  label:'Traitement brut + IR', short:'Traitement brut', smic:'brut'},
+  {id:'rb',  label:'Rémunération brute statutaire',   short:'Rém. brute',      smic:'brut'},
+  {id:'net', label:'Rémunération nette',   short:'Rém. nette',      smic:'net'}
+];
+const ORDER_ECH = ['stagiaire','1','2','3','4','5','6','6bis','7','8','9','10','11','hea1','hea2','hea3','heb1','heb2','heb3'];
+const ORDER_STATUT = ['cert','agreg','instit'], ORDER_GRADE = ['cn','hc','ex'], ORDER_ZONE = Object.keys(L_ZONE);
+const MAX_SERIES = 8;
+
+const keys = Object.keys(SERIES).map(k => k.split('|'));
+const ECH_LABEL = e => e === 'stagiaire' ? 'stagiaire' : /^he/.test(e) ? e.toUpperCase() : e;
+const ECH_SHORT = e => 'éch. ' + ECH_LABEL(e);
+
+const YMIN = Math.max(1963, MY[0]), YMAX = MY[MY.length-1];
+
+/* ---------- État ---------- */
+const state = {
+  statut:['cert'], grade:['cn'], echelon:['1','11'], zone:['ir_zone3'], ind:['net'],
+  smic:false, freq:'mois', y0:Math.max(YMIN, YMAX-20), y1:YMAX, real:false, tab:'analyse', page:0
+};
+
+const $ = id => document.getElementById(id);
+const nf0 = new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+const nf1 = new Intl.NumberFormat('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const NB = ' ';
+const fmtEur = v => v==null ? '—' : nf0.format(Math.round(v)) + NB + '€';
+const fmtPct = v => v==null ? '—' : (v>=0?'+':'−') + nf1.format(Math.abs(v)) + NB + '%';
+const monthLabel = i => new Date(MY[i], MM[i]-1, 1).toLocaleDateString('fr-FR',{month:'short',year:'numeric'});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Disponibilité des filtres ---------- */
+function gradesFor(statuts){ return ORDER_GRADE.filter(g => keys.some(k => statuts.includes(k[0]) && k[1]===g)); }
+function echelonsFor(statuts, grades){
+  const s = new Set(keys.filter(k => statuts.includes(k[0]) && grades.includes(k[1])).map(k => k[2]));
+  return ORDER_ECH.filter(e => s.has(e));
+}
+
+function checkbox(container, name, items, selected, type){
+  $(container).innerHTML = items.map(([v,l]) =>
+    `<label class="opt"><input type="${type||'checkbox'}" name="${name}" value="${esc(v)}"${selected.includes(v)?' checked':''}><span>${esc(l)}</span></label>`
+  ).join('');
+}
+
+function renderFilters(){
+  checkbox('f-statut','statut', ORDER_STATUT.map(s => [s, L_STATUT[s]]), state.statut);
+  const gdispo = gradesFor(state.statut);
+  state.grade = state.grade.filter(g => gdispo.includes(g));
+  if(!state.grade.length && gdispo.length) state.grade = [gdispo[0]];
+  checkbox('f-grade','grade', gdispo.map(g => [g, L_GRADE[g]]), state.grade);
+  const edispo = echelonsFor(state.statut, state.grade);
+  state.echelon = state.echelon.filter(e => edispo.includes(e));
+  if(!state.echelon.length && edispo.length) state.echelon = [edispo[0]];
+  checkbox('f-echelon','echelon', edispo.map(e => [e, ECH_LABEL(e)]), state.echelon);
+  checkbox('f-zone','zone', ORDER_ZONE.map(z => [z, L_ZONE[z]]), state.zone);
+  checkbox('f-ind','ind', IND.map(i => [i.id, i.label]), state.ind);
+}
+
+/* ---------- Accès aux valeurs ---------- */
+function nominal(key, ind, i){
+  const s = SERIES[key]; if(!s) return null;
+  const v = s[ind][i - s.s];
+  return v === undefined ? null : v;
+}
+function toReal(v, i){
+  const p = IPC[i];
+  return (v==null || p==null) ? null : v / p * 100;
+}
+
+/* ---------- Construction des séries ---------- */
+let SLOT = {};   // id -> slot (couleur liée à l'entité, jamais au rang)
+function combos(){
+  const out = [];
+  for(const st of ORDER_STATUT) if(state.statut.includes(st))
+  for(const gr of ORDER_GRADE) if(state.grade.includes(gr))
+  for(const ec of ORDER_ECH) if(state.echelon.includes(ec))
+  for(const zo of ORDER_ZONE) if(state.zone.includes(zo)){
+    const key = [st,gr,ec,zo].join('|');
+    if(SERIES[key]) out.push({st,gr,ec,zo,key});
+  }
+  return out;
+}
+
+function shortNames(traces){
+  // ne garde dans le libellé que les dimensions qui varient entre séries
+  const dims = [
+    t => L_STATUT[t.st], t => L_GRADE[t.gr], t => ECH_SHORT(t.ec), t => L_ZONE[t.zo], t => t.indDef.short
+  ];
+  const vary = dims.map(f => new Set(traces.map(f)).size > 1);
+  const fixed = [];
+  traces.forEach(t => {
+    const parts = [];
+    dims.forEach((f,i) => { if(vary[i]) parts.push(f(t)); });
+    t.short = parts.join(' · ') || dims.map(f => f(t)).join(' · ');
+  });
+  dims.forEach((f,i) => { if(!vary[i]) fixed.push(f(traces[0])); });
+  return fixed;
+}
+
+function monthIdxInPeriod(){
+  const idx = [];
+  for(let i=0;i<MONTHS.length;i++) if(MY[i]>=state.y0 && MY[i]<=state.y1) idx.push(i);
+  return idx;
+}
+
+// Retourne une liste de points {x, label, nom, real} pour une fonction de lecture mensuelle
+function aggregate(getNom, idx){
+  if(state.freq === 'mois'){
+    return idx.map(i => ({x: MY[i] + (MM[i]-1)/12, label: monthLabel(i), i, nom:getNom(i), real: toReal(getNom(i), i)}));
+  }
+  const byYear = new Map();
+  idx.forEach(i => { if(!byYear.has(MY[i])) byYear.set(MY[i], []); byYear.get(MY[i]).push(i); });
+  const pts = [];
+  for(const [y, is] of byYear){
+    const noms = [], reals = [];
+    is.forEach(i => { const n = getNom(i); if(n!=null){ noms.push(n); const r = toReal(n,i); if(r!=null) reals.push(r); } });
+    const mean = a => a.length ? a.reduce((s,v)=>s+v,0)/a.length : null;
+    pts.push({x:y, label:String(y) + (is.length<12 ? ' (moyenne partielle)' : ' (moyenne)'), i:is[is.length-1], nom:mean(noms), real:mean(reals)});
+  }
+  return pts;
+}
+
+let TR = [], TR_FIXED = [], TR_CAPPED = false, TR_TOTAL = 0;
+function computeTraces(){
+  const idx = monthIdxInPeriod();
+  const cs = combos();
+  const all = [];
+  cs.forEach(c => state.ind.forEach(iid => {
+    const indDef = IND.find(x => x.id===iid);
+    all.push({...c, indDef, id:c.key+'|'+iid, ref:false});
+  }));
+  TR_TOTAL = all.length;
+  TR_CAPPED = all.length > MAX_SERIES;
+  let traces = all.slice(0, MAX_SERIES);
+  traces.forEach(t => { t.pts = aggregate(i => nominal(t.key, t.indDef.id, i), idx); });
+  traces = traces.filter(t => t.pts.some(p => p.nom!=null));
+
+  // SMIC de référence (dédupliqué par type brut/net)
+  const refs = [];
+  if(state.smic){
+    const kinds = [...new Set(state.ind.map(iid => IND.find(x=>x.id===iid).smic))];
+    kinds.forEach(k => refs.push({
+      id:'smic|'+k, ref:true, short:'SMIC '+k, kind:k,
+      pts: aggregate(i => SMIC[k][i], idx)
+    }));
+  }
+
+  TR_FIXED = traces.length ? shortNames(traces) : [];
+
+  // Couleurs : stables par entité
+  const used = new Set();
+  const pending = [];
+  traces.forEach(t => {
+    const s = SLOT[t.id];
+    if(s!==undefined && !used.has(s)){ used.add(s); t.slot = s; } else pending.push(t);
+  });
+  pending.forEach(t => {
+    let s = 0; while(used.has(s)) s++;
+    SLOT[t.id] = s; used.add(s); t.slot = s;
+  });
+  TR = traces.concat(refs);
+}
+
+const valueOf = p => state.real ? p.real : p.nom;
+
+/* ---------- KPI ---------- */
+function renderKPIs(){
+  const t = TR.find(x => !x.ref);
+  const set = (id, txt, cls, sub) => {
+    $(id).textContent = txt; $(id).className = 'k-value' + (cls ? ' '+cls : ''); $(id+'s').textContent = sub || '';
+  };
+  if(!t){ set('k1','—','', ''); set('k2','—','',''); set('k3','—','',''); return; }
+  const name = t.short + (TR_FIXED.length ? '' : '');
+  const ctx = (TR.filter(x=>!x.ref).length>1 ? 'Série : ' + t.short : (TR_FIXED.join(' · ')));
+  const np = t.pts.filter(p => p.nom!=null);
+  if(np.length>1){
+    const a = np[0], b = np[np.length-1];
+    const v = (b.nom-a.nom)/a.nom*100;
+    set('k1', fmtPct(v), v>=0?'up':'down', `${ctx} — de ${fmtEur(a.nom)} (${a.label}) à ${fmtEur(b.nom)}`);
+  } else set('k1','—','','Période trop courte');
+  if(np.length){
+    const b = np[np.length-1];
+    set('k2', fmtEur(b.nom), '', `${ctx} — ${b.label}`);
+  } else set('k2','—','','');
+  const rp = t.pts.filter(p => p.real!=null);
+  if(rp.length>1){
+    const a = rp[0], b = rp[rp.length-1];
+    const v = (b.real-a.real)/a.real*100;
+    set('k3', fmtPct(v), v>=0?'up':'down', `${ctx} — de ${fmtEur(a.real)} à ${fmtEur(b.real)} (${a.label} → ${b.label})`);
+  } else set('k3','—','','IPC indisponible sur la période');
+}
+
+/* ---------- Graphique SVG ---------- */
+const SVGNS = 'http://www.w3.org/2000/svg';
+let CH = null; // géométrie courante pour le survol
+
+function niceStep(raw){
+  const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/p;
+  return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10) * p;
+}
+function niceScale(min, max, n){
+  if(min===max){ max = min + 1; }
+  const step = niceStep((max-min)/n);
+  const lo = Math.floor(min/step)*step, hi = Math.ceil(max/step)*step;
+  const ticks = []; for(let v=lo; v<=hi+step/2; v+=step) ticks.push(+v.toFixed(6));
+  return {lo, hi, ticks, step};
+}
+
+function renderLegend(){
+  const el = $('legend');
+  el.innerHTML = '';
+  if(TR.length < 2 && !TR.some(t => t.ref)){ if(TR.length===1) {} }
+  if(TR.length < 2){ return; }
+  TR.forEach((t, k) => {
+    const color = t.ref ? 'var(--ref)' : `var(--series-${t.slot+1})`;
+    const dash = t.ref ? ' stroke-dasharray="5 3"' : '';
+    const d = document.createElement('div');
+    d.className = 'item'; d.dataset.id = t.id;
+    d.innerHTML = `<svg width="26" height="10" aria-hidden="true"><line x1="0" y1="5" x2="26" y2="5" stroke="${color}" stroke-width="2.5" stroke-linecap="round"${dash}/></svg><span>${esc(t.short)}</span>`;
+    d.addEventListener('pointerenter', () => highlight(t.id));
+    d.addEventListener('pointerleave', () => highlight(null));
+    el.appendChild(d);
+  });
+}
+function highlight(id){
+  document.querySelectorAll('#chart .line').forEach(p => { p.style.opacity = (!id || p.dataset.id===id) ? 1 : .18; });
+}
+
+function renderChart(){
+  const svg = $('chart'), wrap = $('chart-wrap');
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  svg.setAttribute('width', W); svg.setAttribute('height', H);
+  svg.innerHTML = '';
+  $('tip').style.display = 'none';
+  CH = null;
+
+  const unit = state.real ? '€ constants (base 2025)' : '€ courants';
+  $('chart-title').textContent = 'Évolution du salaire mensuel, en ' + unit;
+  $('chart-sub').textContent = (TR_FIXED.length ? TR_FIXED.join(' · ') + ' — ' : '') +
+    (state.freq==='mois' ? 'données mensuelles' : 'moyennes annuelles') + ', ' + state.y0 + '–' + state.y1;
+
+  const vis = TR.map(t => ({t, pts: t.pts.filter(p => valueOf(p)!=null)})).filter(o => o.pts.length);
+  if(!vis.length){
+    wrap.querySelector('svg').style.display = 'none';
+    let e = wrap.querySelector('.empty');
+    if(!e){ e = document.createElement('div'); e.className='empty'; wrap.appendChild(e); }
+    e.textContent = 'Aucune donnée ne correspond à cette combinaison de filtres.';
+    renderLegend(); return;
+  }
+  const e0 = wrap.querySelector('.empty'); if(e0) e0.remove();
+  svg.style.display = 'block';
+
+  const directLabels = vis.length >= 2 && vis.length <= 4;
+  const M = {l:64, r: directLabels ? Math.min(150, W*.28) : 20, t:14, b:30};
+  const iw = W - M.l - M.r, ih = H - M.t - M.b;
+
+  let xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
+  vis.forEach(o => o.pts.forEach(p => {
+    const v = valueOf(p);
+    xmin = Math.min(xmin, p.x); xmax = Math.max(xmax, p.x);
+    ymin = Math.min(ymin, v); ymax = Math.max(ymax, v);
+  }));
+  if(xmin===xmax){ xmax = xmin + 1/12; }
+  if(ymin > 0 && ymin < ymax*0.35) ymin = 0;
+  const ys = niceScale(ymin, ymax, Math.max(3, Math.floor(ih/60)));
+  const X = x => M.l + (x-xmin)/(xmax-xmin)*iw;
+  const Y = v => M.t + ih - (v-ys.lo)/(ys.hi-ys.lo)*ih;
+
+  const mk = (n, a, parent) => { const e = document.createElementNS(SVGNS, n); for(const k in a) e.setAttribute(k, a[k]); (parent||svg).appendChild(e); return e; };
+
+  // grille + axe Y
+  ys.ticks.forEach(v => {
+    mk('line', {x1:M.l, x2:W-M.r, y1:Y(v), y2:Y(v), stroke:'var(--grid)', 'stroke-width':1});
+    const tx = mk('text', {x:M.l-8, y:Y(v)+4, 'text-anchor':'end', fill:'var(--text-2)', 'font-size':11}); tx.textContent = nf0.format(v);
+  });
+  // axe X
+  const span = xmax - xmin;
+  const stepX = [1,2,5,10,20].find(s => span/s <= Math.max(4, iw/70)) || 20;
+  const xt0 = Math.ceil(xmin/stepX)*stepX;
+  for(let y = xt0; y <= xmax+1e-9; y += stepX){
+    mk('line', {x1:X(y), x2:X(y), y1:M.t+ih, y2:M.t+ih+4, stroke:'var(--axis)'});
+    const tx = mk('text', {x:X(y), y:H-10, 'text-anchor':'middle', fill:'var(--text-2)', 'font-size':11}); tx.textContent = y;
+  }
+  mk('line', {x1:M.l, x2:W-M.r, y1:M.t+ih, y2:M.t+ih, stroke:'var(--axis)'});
+
+  // lignes (les trous de données interrompent le tracé)
+  vis.forEach(o => {
+    const t = o.t;
+    let d = '', pen = false, prevI = null;
+    t.pts.forEach(p => {
+      const v = valueOf(p);
+      if(v==null){ pen = false; return; }
+      d += (pen ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(v).toFixed(1);
+      pen = true;
+    });
+    const attrs = {d, class:'line', 'data-id':t.id, fill:'none', 'stroke-width':2, 'stroke-linejoin':'round', 'stroke-linecap':'round',
+      stroke: t.ref ? 'var(--ref)' : `var(--series-${t.slot+1})`};
+    if(t.ref) attrs['stroke-dasharray'] = '6 4';
+    mk('path', attrs);
+  });
+
+  // étiquettes directes (≤ 4 séries)
+  if(directLabels){
+    const labs = vis.map(o => {
+      const last = o.pts[o.pts.length-1];
+      return {y:Y(valueOf(last)), text:o.t.short, id:o.t.id};
+    }).sort((a,b) => a.y-b.y);
+    for(let i=1;i<labs.length;i++) if(labs[i].y - labs[i-1].y < 15) labs[i].y = labs[i-1].y + 15;
+    labs.forEach(l => {
+      const tx = mk('text', {x:W-M.r+8, y:l.y+4, fill:'var(--text)', 'font-size':11.5});
+      const maxCh = Math.floor((M.r-12)/6.2);
+      tx.textContent = l.text.length>maxCh ? l.text.slice(0,maxCh-1)+'…' : l.text;
+    });
+  }
+
+  // survol : réticule + info-bulle
+  const xsSet = new Set(); vis.forEach(o => o.pts.forEach(p => xsSet.add(p.x)));
+  const xs = [...xsSet].sort((a,b)=>a-b);
+  const cross = mk('line', {y1:M.t, y2:M.t+ih, stroke:'var(--axis)', 'stroke-width':1, visibility:'hidden'});
+  const dots = vis.map(o => mk('circle', {r:4, fill: o.t.ref ? 'var(--ref)' : `var(--series-${o.t.slot+1})`, stroke:'var(--surface)', 'stroke-width':2, visibility:'hidden'}));
+  const overlay = mk('rect', {x:M.l, y:M.t, width:iw, height:ih, fill:'transparent'});
+  const tip = $('tip');
+  const maps = vis.map(o => new Map(o.pts.map(p => [p.x, p])));
+
+  function move(ev){
+    const r = svg.getBoundingClientRect();
+    const px = ev.clientX - r.left;
+    const xv = xmin + (px - M.l)/iw*(xmax-xmin);
+    let lo = 0, hi = xs.length-1;
+    while(hi-lo>1){ const m = (lo+hi)>>1; if(xs[m] <= xv) lo = m; else hi = m; }
+    const xn = Math.abs(xs[lo]-xv) <= Math.abs(xs[hi]-xv) ? xs[lo] : xs[hi];
+    cross.setAttribute('x1', X(xn)); cross.setAttribute('x2', X(xn)); cross.setAttribute('visibility','visible');
+    let label = '', rows = '';
+    vis.forEach((o,k) => {
+      const p = maps[k].get(xn);
+      if(p && valueOf(p)!=null){
+        label = label || p.label;
+        dots[k].setAttribute('cx', X(xn)); dots[k].setAttribute('cy', Y(valueOf(p))); dots[k].setAttribute('visibility','visible');
+        const color = o.t.ref ? 'var(--ref)' : `var(--series-${o.t.slot+1})`;
+        rows += `<div class="t-row"><span class="t-name"><span class="sw" style="background:${color}"></span><span class="n">${esc(o.t.short)}</span></span><b>${fmtEur(valueOf(p))}</b></div>`;
+      } else dots[k].setAttribute('visibility','hidden');
+    });
+    tip.innerHTML = `<div class="t-date">${esc(label)}</div>${rows}`;
+    tip.style.display = 'block';
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = X(xn) + 14; if(left + tw > W - 4) left = X(xn) - tw - 14;
+    let top = Math.min(Math.max(M.t, ev.clientY - r.top - th/2), H - th - 4);
+    tip.style.left = Math.max(4,left) + 'px'; tip.style.top = top + 'px';
+  }
+  function leave(){ cross.setAttribute('visibility','hidden'); dots.forEach(d => d.setAttribute('visibility','hidden')); tip.style.display='none'; }
+  overlay.addEventListener('pointermove', move);
+  overlay.addEventListener('pointerdown', move);
+  overlay.addEventListener('pointerleave', leave);
+
+  renderLegend();
+}
+
+function renderNotice(){
+  const n = $('notice');
+  if(TR_CAPPED){
+    n.hidden = false;
+    n.textContent = `${TR_TOTAL} séries sélectionnées : seules les ${MAX_SERIES} premières sont tracées pour rester lisible. Réduisez la sélection (échelons, zones ou indicateurs) pour voir les autres ; l'onglet Données contient toutes les séries.`;
+  } else n.hidden = true;
+}
+
+/* ---------- Tableau ---------- */
+const PAGE = 20;
+function buildRows(){
+  const idx = monthIdxInPeriod();
+  const rows = [];
+  combos().forEach(c => {
+    const per = {};
+    IND.forEach(ind => { per[ind.id] = aggregate(i => nominal(c.key, ind.id, i), idx); });
+    const n = per.net.length;
+    for(let k=0;k<n;k++){
+      const net = per.net[k];
+      if(net.nom==null) continue;
+      rows.push({
+        date: state.freq==='mois' ? MONTHS[net.i] : String(MY[net.i]),
+        st: L_STATUT[c.st], gr: L_GRADE[c.gr], ec: ECH_LABEL(c.ec), zo: L_ZONE[c.zo],
+        v: IND.flatMap(ind => [per[ind.id][k].nom, per[ind.id][k].real])
+      });
+    }
+  });
+  rows.sort((a,b) => a.date.localeCompare(b.date) || a.st.localeCompare(b.st) || a.gr.localeCompare(b.gr) || a.ec.localeCompare(b.ec, 'fr', {numeric:true}) || a.zo.localeCompare(b.zo));
+  return rows;
+}
+const HEAD = ['Période','Corps','Grade','Échelon','Zone IR',
+  'Traitement brut + IR (nominal)','Traitement brut + IR (réel)','Rémunération brute statutaire (nominal)','Rémunération brute statutaire (réel)','Rémunération nette (nominal)','Rémunération nette (réel)'];
+let ROWS = [];
+function renderTable(){
+  ROWS = buildRows();
+  const pages = Math.max(1, Math.ceil(ROWS.length/PAGE));
+  state.page = Math.min(state.page, pages-1);
+  const slice = ROWS.slice(state.page*PAGE, state.page*PAGE+PAGE);
+  const money = v => v==null ? '—' : nf0.format(Math.round(v)) + NB + '€';
+  $('tbl').innerHTML = '<thead><tr>' + HEAD.map(h => `<th scope="col">${esc(h)}</th>`).join('') + '</tr></thead><tbody>' +
+    (slice.length ? slice.map(r => '<tr>' + [r.date,r.st,r.gr,r.ec,r.zo].map(x=>`<td>${esc(x)}</td>`).join('') + r.v.map(v=>`<td>${money(v)}</td>`).join('') + '</tr>').join('')
+      : `<tr><td colspan="${HEAD.length}" style="text-align:center;padding:18px;color:var(--text-2)">Aucune donnée ne correspond à cette combinaison de filtres.</td></tr>`) + '</tbody>';
+  $('pg-info').textContent = ROWS.length ? `Page ${state.page+1} / ${pages} — ${nf0.format(ROWS.length)} lignes` : '0 ligne';
+  $('pg-prev').disabled = state.page===0; $('pg-next').disabled = state.page>=pages-1;
+}
+function downloadCsv(){
+  const f = v => v==null ? '' : v.toFixed(2).replace('.',',');
+  const lines = [HEAD.join(';')].concat(ROWS.map(r => [r.date,r.st,r.gr,r.ec,r.zo].concat(r.v.map(f)).join(';')));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'salaires_enseignants.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- Curseur de période ---------- */
+function renderSlider(){
+  const a = $('y0'), b = $('y1');
+  [a,b].forEach(el => { el.min = YMIN; el.max = YMAX; el.step = 1; });
+  a.value = state.y0; b.value = state.y1;
+  const pct = y => (y-YMIN)/(YMAX-YMIN)*100;
+  $('dual-fill').style.left = pct(state.y0)+'%'; $('dual-fill').style.right = (100-pct(state.y1))+'%';
+  $('range-val').textContent = state.y0 + ' – ' + state.y1;
+}
+
+/* ---------- Onglets ---------- */
+function setTab(t){
+  state.tab = t;
+  document.querySelectorAll('nav [role=tab]').forEach(b => {
+    const on = b.dataset.tab === t;
+    b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+  });
+  ['analyse','donnees','apropos'].forEach(n => { $('panel-'+n).hidden = n !== t; });
+  $('layout').classList.toggle('no-side', t==='apropos');
+  update();
+}
+
+/* ---------- Cycle de rendu ---------- */
+function update(){
+  renderSlider();
+  if(state.tab === 'apropos') return;
+  computeTraces();
+  if(state.tab === 'analyse'){ renderKPIs(); renderNotice(); renderChart(); }
+  else { renderTable(); }
+}
+
+/* ---------- Événements ---------- */
+function vals(name){ return [...document.querySelectorAll(`input[name=${name}]:checked`)].map(i => i.value); }
+document.querySelector('aside').addEventListener('change', ev => {
+  const n = ev.target.name, id = ev.target.id;
+  if(n==='statut'){ state.statut = vals('statut'); if(!state.statut.length){ state.statut = [ev.target.value]; } renderFilters(); }
+  else if(n==='grade'){ state.grade = vals('grade'); if(!state.grade.length){ state.grade=[ev.target.value]; } renderFilters(); }
+  else if(n==='echelon'){ state.echelon = vals('echelon'); if(!state.echelon.length){ state.echelon=[ev.target.value]; ev.target.checked = true; } }
+  else if(n==='zone'){ state.zone = vals('zone'); if(!state.zone.length){ state.zone=[ev.target.value]; ev.target.checked = true; } }
+  else if(n==='ind'){ state.ind = vals('ind'); if(!state.ind.length){ state.ind=[ev.target.value]; ev.target.checked = true; } }
+  else if(n==='freq'){ state.freq = ev.target.value; }
+  else if(id==='f-smic'){ state.smic = ev.target.checked; }
+  else if(id==='f-real'){ state.real = ev.target.checked; }
+  state.page = 0;
+  update();
+});
+function onRange(which){
+  return () => {
+    let a = +$('y0').value, b = +$('y1').value;
+    if(which==='y0' && a > b) a = b;
+    if(which==='y1' && b < a) b = a;
+    state.y0 = a; state.y1 = b; state.page = 0; update();
+  };
+}
+$('y0').addEventListener('input', onRange('y0'));
+$('y1').addEventListener('input', onRange('y1'));
+document.querySelectorAll('nav [role=tab]').forEach(b => {
+  b.addEventListener('click', () => setTab(b.dataset.tab));
+  b.addEventListener('keydown', ev => {
+    const tabs = [...document.querySelectorAll('nav [role=tab]')];
+    const i = tabs.indexOf(b);
+    if(ev.key==='ArrowRight' || ev.key==='ArrowLeft'){
+      const nb = tabs[(i + (ev.key==='ArrowRight'?1:-1) + tabs.length) % tabs.length];
+      nb.focus(); setTab(nb.dataset.tab);
+    }
+  });
+});
+$('pg-prev').addEventListener('click', () => { state.page--; renderTable(); });
+$('pg-next').addEventListener('click', () => { state.page++; renderTable(); });
+$('csv').addEventListener('click', downloadCsv);
+if(window.ResizeObserver){ new ResizeObserver(() => { if(state.tab==='analyse' && TR) renderChart(); }).observe($('chart-wrap')); }
+
+$('toggle-filters').addEventListener('click', () => {
+  const closed = $('layout').classList.toggle('filters-closed');
+  $('toggle-filters').setAttribute('aria-expanded', String(!closed));
+});
+if(window.matchMedia('(max-width: 960px)').matches){ $('layout').classList.add('filters-closed'); }
+renderFilters();
+update();
+}
+})();
+</script>
+</body>
+</html>

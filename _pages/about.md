@@ -16,18 +16,24 @@ SES, militant associatif et syndical, je m'intéresse aux données statistiques 
 visualisation et sur la reconstitution de séries longues.
 </p>
 
-<figure class="half">
+<figure class="third">
 <a href="https://knhd.github.io/salaires/">
-  	<img src="images/art_decrire.png" width="400">
+  	<img src="images/es_71-salaires.png" width="500">
 </a>
 <a href="https://knhd.github.io/histoireduc/">
-  	<img src="images/tef_1967-epreuve.png" width="400">
+  	<img src="images/tef_1967-epreuve.png" width="500">
 </a>
 <a href="https://knhd.github.io/parcoursup/">
-  	<img src="images/affiche_mai_68_rose.png" width="400">
+  	<img src="images/affiche_mai_68_rose.png" width="500">
+</a>
+<a href="https://knhd.github.io/ses/">
+  	<img src="images/apses_adjectif-1980.png" width="500">
 </a>
 <a href="https://knhd.github.io/demographie/">
-  	<img src="images/tef_1967-sd.png" width="400">
+  	<img src="images/tef_1967-sd.png" width="500">
+</a>
+<a href="https://knhd.github.io/cueillette/">
+  	<img src="images/de_stael_composition_1947.png" width="500">
 </a>
 <figcaption></figcaption>
 </figure>
